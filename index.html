@@ -2313,6 +2313,42 @@
     color: var(--quiet);
   }
 
+  /* 견적서 전달 방식 안내 (의뢰서 문의 시트 상단) */
+  .sheet-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px 14px;
+    border-radius: 14px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-ring);
+    color: var(--body);
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  .sheet-notice[hidden] {
+    display: none;
+  }
+
+  .sheet-notice .glyph {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    color: var(--accent);
+  }
+
+  .sheet-notice strong {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  .sheet-notice p {
+    margin: 0;
+  }
+
   .inquiry-summary {
     margin: 0;
     padding: 14px;
@@ -2592,7 +2628,7 @@
           </button>
           <button class="secondary-btn ai-btn" type="button" id="ai-inquiry-btn">
             <svg class="glyph" aria-hidden="true"><use href="#glyph-sparkle"></use></svg>
-            <span>AI로 업체 문의하기</span>
+            <span>의뢰서 업체 문의하기</span>
           </button>
         </div>
       </form>
@@ -2711,7 +2747,7 @@
   </div>
 </div>
 
-<!-- Web action sheet: AI 문의 · 정보 수정/삭제 요청 -->
+<!-- Web action sheet: 의뢰서 문의 · 정보 수정/삭제 요청 -->
 <div class="sheet-backdrop" id="site-sheet-backdrop" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="site-sheet-title">
     <div class="sheet-head">
@@ -2721,6 +2757,13 @@
       <button class="icon-btn" type="button" id="site-sheet-close" aria-label="닫기">
         <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
       </button>
+    </div>
+    <div class="sheet-notice" id="site-sheet-notice" hidden>
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-info"></use></svg>
+      <div>
+        <strong>견적서 전달 안내</strong>
+        <p>보내 주신 의뢰 내용을 확인한 뒤, 저희가 조건에 맞는 공장에 직접 전화·문의해 생산 가능 여부·MOQ·납기를 확인하고 견적서(비교표)로 전달해 드려요.</p>
+      </div>
     </div>
     <p class="site-sheet-desc" id="site-sheet-desc"></p>
     <pre class="inquiry-summary" id="site-sheet-summary"></pre>
@@ -3112,6 +3155,8 @@ window.SITE_CONFIG = {
     document.getElementById('site-sheet-desc').textContent = opts.desc || '';
     document.getElementById('site-sheet-summary').textContent = siteSheetCopyText;
     document.getElementById('site-sheet-note').innerHTML = opts.noteHtml || '';
+    const noticeEl = document.getElementById('site-sheet-notice');
+    if (noticeEl) noticeEl.hidden = !opts.showNotice;
     const actionsEl = document.getElementById('site-sheet-actions');
     actionsEl.innerHTML = opts.actionsHtml || '';
     const copyBtn = actionsEl.querySelector('[data-copy-summary]');
@@ -3202,12 +3247,13 @@ window.SITE_CONFIG = {
     '</div>';
 
     openSiteSheet({
-      title: 'AI로 업체 문의하기',
+      title: '의뢰서 업체 문의하기',
       desc: desc,
       summary: summary,
       noteHtml: noteHtml,
       actionsHtml: buildCopyActions('의뢰 내용 복사하기', buildChannelLinks(subject, summary)),
-      copyDoneLabel: '복사했어요'
+      copyDoneLabel: '복사했어요',
+      showNotice: true
     });
   }
 
